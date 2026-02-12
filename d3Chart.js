@@ -464,7 +464,7 @@ window.d3Chart = {
 
         gaps.sort((a, b) => a - b);
         const medianGap = gaps[Math.floor(gaps.length / 2)];
-        const threshold = medianGap * 2.5;
+        const threshold = medianGap * 10;
 
         result.push(seriesData[0]);
         for (let i = 1; i < seriesData.length; i++) {
@@ -922,6 +922,7 @@ window.d3Chart = {
                 : chart.yScales[series.name];
 
             series.data.forEach(d => {
+                if (d.item2 == null || isNaN(d.item2)) return;
                 const cx = xScale(new Date(d.item1));
                 const cy = yScale(d.item2);
                 const dx = mouseX - cx;
@@ -977,6 +978,7 @@ window.d3Chart = {
         let minDiff = Infinity;
 
         data.forEach(d => {
+            if (d.item2 == null || isNaN(d.item2)) return;
             const diff = Math.abs(new Date(d.item1) - hoveredDate);
             if (diff < minDiff) {
                 minDiff = diff;
@@ -2686,7 +2688,7 @@ window.d3Chart = {
         }
 
         try {
-            chart.data = newData;
+            chart.data = newData.map(s => ({ ...s, data: this.prepareDataWithGaps(s.data) }));
             chart.isLoading = false;
             this.hideChartProgress(document.getElementById(containerId));
 
@@ -2724,8 +2726,8 @@ window.d3Chart = {
 
             if (lineChartConfig?.channelInfos?.length > 0) {
                 this.fetchDataFromAPI(lineChartConfig, containerId).then((fetchedData) => {
-                    chart.data = fetchedData;
-                    chart.originalTimeExtent = this.getTimeExtent(fetchedData);
+                    chart.data = fetchedData.map(s => ({ ...s, data: this.prepareDataWithGaps(s.data) }));
+                    chart.originalTimeExtent = this.getTimeExtent(chart.data);
                     chart.currentTimeExtent = [...chart.originalTimeExtent];
                     chart.hasBeenZoomed = false;
                     chart.zoomTransform = d3.zoomIdentity;
